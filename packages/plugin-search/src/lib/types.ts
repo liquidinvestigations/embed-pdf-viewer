@@ -117,6 +117,7 @@ export interface SearchStateEvent {
 // ─────────────────────────────────────────────────────────
 
 export interface SearchScope {
+  setExternalSearchResults: (results: SearchAllPagesResult) => void;
   /**
    * Start a search session
    */
@@ -182,6 +183,7 @@ export interface SearchScope {
 }
 
 export interface SearchCapability {
+  setExternalSearchResults: (documentId: string, results: SearchAllPagesResult) => void;
   // Active document operations
   startSearch: (documentId?: string) => void;
   stopSearch: (documentId?: string) => void;

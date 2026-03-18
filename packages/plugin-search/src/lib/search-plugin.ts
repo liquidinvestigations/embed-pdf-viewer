@@ -136,6 +136,7 @@ export class SearchPlugin extends BasePlugin<
       getFlags: (docId) => getDocState(docId).flags,
       setFlags: (flags, docId) => this.setFlags(flags, getDocId(docId)),
       getState: (docId) => getDocState(docId),
+      setExternalSearchResults: (docId, results) => this.setExternalSearchResults(getDocId(docId), results),
       forDocument: this.createSearchScope.bind(this),
       onSearchResult: this.searchResult$.on,
       onSearchStart: this.searchStart$.on,
@@ -154,6 +155,7 @@ export class SearchPlugin extends BasePlugin<
     };
 
     return {
+      setExternalSearchResults: (results) => this.setExternalSearchResults(documentId, results),
       startSearch: () => this.startSearchSession(documentId),
       stopSearch: () => this.stopSearchSession(documentId),
       searchAllPages: (keyword) => this.searchAllPages(keyword, documentId),
@@ -190,6 +192,18 @@ export class SearchPlugin extends BasePlugin<
           if (event.documentId === documentId) listener(event.state);
         }),
     };
+  }
+
+  private setExternalSearchResults(documentId: string, results: SearchAllPagesResult) {
+    const activeResultIndex = results.total > 0 ? 0 : -1;
+    this.dispatch(
+      setSearchResults(documentId, results.results, results.total, activeResultIndex),
+    );
+    this.searchResult$.emit({ documentId, results });
+    if (results.total > 0) {
+      this.dispatch(setActiveResultIndex(documentId, 0));
+      this.notifyActiveResultChange(documentId, 0);
+    }
   }
 
   private setFlags(flags: MatchFlag[], documentId: string): void {
